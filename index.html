@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Calculadora AEA 770</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#18181a">
+<link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -283,6 +286,7 @@ async function medir(i){
   $('arAviso').textContent=AR?'Tocá «Medir con cámara» en un ambiente: apuntás al piso y marcás las esquinas.':'Este celular o este visor no permite medir con la cámara. En Android abrí la versión web en Chrome. En iPhone usá la app Medir de Apple y cargá los números a mano.';
   render()})();
 if(!S.rooms.length){$('ejemplo').click()}else render();
+if('serviceWorker' in navigator&&location.protocol=='https:'&&!location.hostname.endsWith('claude.ai'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 </body>
