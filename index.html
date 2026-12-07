@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculadora AEA 770</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: herramienta de obra, directa, números grandes, sin adornos.
+   IDEA: la planilla de cómputo del electricista con los colores de los conductores AEA.
+   PICTURE: el resultado grande arriba y un mazo de cables (marrón, celeste, verde-amarillo) con los metros.
+   COLOUR and TYPE: blanco, tinta casi negra, marrón fase, celeste neutro, verde-amarillo PE; Barlow Condensed + Barlow.
+   LAYOUT: una columna en el celular; resultado, ambientes, circuitos, materiales. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121314);--ink:light-dark(#18181a,#eeeeec);--mute:light-dark(#5c5c63,#a3a3aa);--line:light-dark(#dcdcdf,#34353a);--card:light-dark(#f4f4f5,#1c1d20);
+--fase:#7a4524;--neu:#2f9fd3;--pe1:#2e9e4a;--pe2:#e7c51a;--warn:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,48px) max(4vw,14px);max-width:1240px;margin:auto}
+h1,h2,.big{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,6vw,48px)}h2{font-size:28px;margin:0 0 12px}
+.sub{color:var(--mute);margin:6px 0 0;max-width:70ch}
+.stripe{height:8px;background:repeating-linear-gradient(90deg,var(--pe1) 0 18px,var(--pe2) 18px 36px)}
+.res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px}
+.kpi{background:var(--card);border-radius:10px;padding:14px}
+.kpi .big{font-size:clamp(34px,7vw,56px)}.kpi small{display:block;color:var(--mute);font-size:14px}
+.grado{background:var(--ink);color:var(--bg)}.grado small{color:inherit;opacity:.75}
+.mazo{margin-top:16px;display:grid;gap:8px}
+.cab{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.5em;align-items:center;gap:10px;font-size:15px}
+.cab .bar{height:16px;border-radius:8px;transition:width .5s}.cab b{text-align:right;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.cab .bar{transition:none}}
+.bf{background:var(--fase)}.bn{background:var(--neu)}.bp{background:repeating-linear-gradient(90deg,var(--pe1) 0 10px,var(--pe2) 10px 20px)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{font-size:14px;color:var(--mute);display:grid;gap:3px}
+input,select,button{font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px}
+input[type=number]{width:6.2em}input[type=checkbox]{min-height:auto;width:22px;height:22px}
+button{cursor:pointer;background:var(--ink);color:var(--bg);border:0;font-weight:600;padding:8px 16px}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+:focus-visible{outline:3px solid var(--neu);outline-offset:2px}
+.room{border-top:1px solid var(--line);padding:14px 0;display:grid;gap:10px}
+.room .head{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.room .name{flex:1 1 180px}.room .name input{width:100%}
+.room .out{font-size:15px}.room .out b{font-family:"Barlow Condensed";font-size:20px}
+.chip{display:inline-block;padding:1px 8px;border-radius:99px;background:var(--card);margin-right:6px;white-space:nowrap}
+.note{color:var(--mute);font-size:14px}.warn{color:var(--warn)}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}td.n{text-align:right;white-space:nowrap}
+details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:600;min-height:32px}
+.scroll{overflow-x:auto}
+.ar{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;justify-content:space-between;padding:max(16px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom));color:#fff;font-size:17px;pointer-events:none}
+.ar[hidden]{display:none}.ar>*{pointer-events:auto}
+.ar .top,.ar .bot{background:rgba(0,0,0,.62);border-radius:12px;padding:12px 14px}
+.ar .med{font-family:"Barlow Condensed";font-size:44px;line-height:1}
+.ar .bot{display:grid;gap:10px}.ar .btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ar button{background:#fff;color:#111}.ar button.mark{grid-column:1/-1;background:var(--neu);color:#fff;font-size:20px;min-height:60px}
+.medir{background:var(--neu);color:#fff}
+@media(max-width:700px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<div class="stripe"></div>
+<section class="band">
+<h1>Calculadora de bocas y cables</h1>
+<p class="sub">Cargá cada ambiente con sus medidas y la distancia al tablero. Calcula según AEA 90364-7-770 (ed. 2017, con los cambios de la edición nueva marcados). En Android podés medir cada ambiente con la cámara.</p>
+<div class="res" id="res"></div>
+<div class="mazo" id="mazo"></div>
+</section>
+
+<section class="band">
+<h2>Ambientes</h2>
+<div class="row" style="margin-bottom:6px">
+<button id="add">Agregar ambiente</button>
+<button class="ghost" id="ejemplo">Cargar ejemplo</button>
+<button class="ghost" id="vaciar">Vaciar</button>
+</div>
+<p class="note" id="arAviso"></p>
+<p class="note" id="ejnota" hidden>Ejemplo: ambientes de la casa del curso. Superficies reales de la planilla (143,9 m² cubiertos y 23,28 m² semicubiertos); las distancias al tablero son supuestas.</p>
+<div id="rooms"></div>
+</section>
+
+<section class="band">
+<h2>Cargas especiales</h2>
+<div class="row">
+<label>Circuitos TUE (3300 VA c/u)<input type="number" id="tue" min="0" step="1"></label>
+<label>Variante de circuitos<select id="variante"><option value="a">a: más TUG</option><option value="b">b: más IUG</option></select></label>
+</div>
+<p class="note" style="margin:14px 0 6px">Cargas únicas (ACU): aire acondicionado, hidromasaje, bomba, etc.</p>
+<div id="acus"></div>
+<button class="ghost" id="addacu">Agregar ACU</button>
+</section>
+
+<section class="band">
+<h2>Circuitos</h2>
+<div class="scroll"><table class="stack" id="circ"></table></div>
+<p class="note" id="dpms"></p>
+</section>
+
+<section class="band">
+<h2>Materiales</h2>
+<div class="scroll"><table class="stack" id="mat"></table></div>
+<div class="row" style="margin-top:12px"><button id="copiar">Copiar resumen</button><span class="note" id="copiado"></span></div>
+<details>
+<summary>Cómo se estiman los metros de cable</summary>
+<p class="note">La norma no fija los metros, así que es una estimación para revisar. Cada circuito tiene un troncal desde el tablero igual a la distancia del ambiente más lejano. Cada ambiente suma una derivación desde el troncal ((largo+ancho)/2), el recorrido por techo entre bocas ((largo+ancho)/2 por boca extra) y las bajadas a llaves y tomas según la altura. Fase, neutro y tierra van por techo y tomas; en las bajadas a llaves van fase y retorno. Se suma 0,30 m por conductor en cada caja y el desperdicio indicado.</p>
+<div class="row">
+<label>Altura de techo (m)<input type="number" id="alto" step="0.05"></label>
+<label>Desperdicio (%)<input type="number" id="desp" step="1"></label>
+<label>Superficie cubierta real (m²)<input type="number" id="supc" step="0.1" placeholder="auto"></label>
+<label>Semicubierta real (m²)<input type="number" id="sups" step="0.1" placeholder="auto"></label>
+</div>
+<p class="note">La superficie real incluye muros; si la dejás vacía se usa la suma de los ambientes.</p>
+</details>
+</section>
+
+<div class="ar" id="ar" hidden>
+<div class="top"><div id="arMsg">Apuntá al piso y movete despacio hasta que aparezca el círculo.</div><div class="med" id="arLado"></div><div id="arLista" style="font-size:15px;opacity:.85"></div></div>
+<div class="bot"><div class="btns"><button class="mark" id="arMark">Marcar esquina</button><button id="arUndo">Deshacer</button><button id="arOk">Listo</button><button id="arCancel" style="grid-column:1/-1;background:transparent;color:#fff;border:1px solid #fff">Cancelar</button></div></div>
+</div>
+<script>
+{
+const TIPOS={estar:'Estar, comedor, escritorio',dorm:'Dormitorio',cocina:'Cocina',bano:'Baño',toil:'Toilette',hall:'Hall, vestidor, garaje',pasillo:'Pasillo cubierto',lav:'Lavadero',balcon:'Balcón, galería, patio',esc:'Escalera'};
+const GRADOS=['Mínimo','Medio','Elevado','Superior'];
+const VAR={0:{a:[1,1],b:[1,1]},1:{a:[1,2],b:[2,1]},2:{a:[2,3],b:[3,2]},3:{a:[2,3],b:[3,2]}};
+const COEF=n=>n<=2?1:n<=4?0.8:n==5?0.7:0.6;
+const R={1.5:14.5,2.5:8.9,4:5.5,6:3.7,10:2.2};/* ohm/km a 70 °C aprox. */
+const IZ={1.5:15,2.5:21,4:28,6:36,10:50};
+const INS=[10,16,20,25,32,40];
+const EJ=[['Cocina','cocina',4.15,3.85,6],['Baño PB','bano',2.25,2.65,8],['Living','estar',2.8,7,4],['Habitación PB','dorm',3.15,3.8,9],['Pasillo PB','pasillo',2.25,1,6],['Hall','hall',1.7,3.4,3],['Patio','balcon',1,7,7],['Escalera','esc',1.2,3.15,5],['Habitación principal','dorm',3.8,3,12],['Vestidor','hall',3.95,1.6,13],['Baño en suite','bano',2.55,2.45,14],['Pasillo PA','pasillo',3.85,1.35,10],['Baño PA','bano',1.6,2.35,11],['Habitación A','dorm',3.1,3.3,14],['Habitación B','dorm',3.1,3.3,16],['Balcón A','balcon',3.5,1.5,15],['Balcón B','balcon',3.5,1.5,17]];
+let S={rooms:[],acus:[],tue:1,variante:'b',alto:2.6,desp:10,supc:'',sups:''};
+try{const g=JSON.parse(localStorage.getItem('aea770'));if(g&&g.rooms)S=Object.assign(S,g)}catch(e){}
+const save=()=>{try{localStorage.setItem('aea770',JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f1=x=>x.toLocaleString('es-AR',{maximumFractionDigits:1});
+const f2=x=>x.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const nuevo=(n='',t='estar',l=3,a=3,d=8)=>({n,t,l,a,d,semi:t=='balcon'});
+const ceil=x=>Math.ceil(x-1e-9);
+
+function grado(){
+  let c=0,s=0;for(const r of S.rooms){const A=r.l*r.a;r.semi?s+=A:c+=A}
+  if(S.supc!=='')c=+S.supc;if(S.sups!=='')s=+S.sups;
+  const sup=c+s/2;return{c,s,sup,g:sup<=60?0:sup<=130?1:sup<=200?2:3};
+}
+function bocas(r,g){
+  const A=r.l*r.a,L=Math.max(r.l,r.a);let iug=1,tug=0,mod=0,nota='';
+  switch(r.t){
+    case'estar':iug=Math.max(1,ceil(A/18));tug=Math.max(2,ceil(A/6));break;
+    case'dorm':iug=A>36?2:1;tug=A<10?2:3;break;
+    case'cocina':iug=g>=2?2:1;tug=g==3?4:3;mod=g>=2?3:2;nota=mod+' módulos para artefactos fijos (pueden compartir boca)';break;
+    case'bano':iug=1;tug=1;nota='Tomas fuera de las zonas 0, 1 y 2 (AEA 701)';break;
+    case'toil':iug=1;tug=0;nota='El toma puede ir al circuito de iluminación; 2,5 mm² mínimo (nueva)';break;
+    case'hall':iug=g==0?1:Math.max(1,ceil(A/12));tug=iug;break;
+    case'pasillo':iug=Math.max(1,ceil(L/5));tug=g==0?0:L>2?ceil(L/5):0;if(L>3)nota='Más de 3 m: llaves de combinación en cada punta';break;
+    case'lav':iug=1;tug=g==0?1:2;break;
+    case'balcon':iug=Math.max(1,ceil(L/5));tug=0;break;
+    case'esc':iug=Math.max(1,ceil(L/5));tug=0;nota='Una boca cada 5 m o en cada descanso';break;
+  }
+  return{A,L,iug,tug,mod,nota,llaves:r.t=='pasillo'&&L>3?2:1};
+}
+function calc(){
+  const G=grado(),g=G.g,H=+S.alto||2.6;
+  let tI=0,tT=0,ilC=0,ilB=0,ilR=0,tgC=0,dmax=0;
+  const rs=S.rooms.map(r=>{const b=bocas(r,g);tI+=b.iug;tT+=b.tug;
+    const semi=(r.l+r.a)/2;dmax=Math.max(dmax,r.d+r.l+r.a);
+    ilC+=semi+Math.max(0,b.iug-1)*semi;          /* techo: derivación desde el troncal + entre bocas */
+    ilB+=(H-1.2)*b.llaves;                        /* bajadas a llaves */
+    ilR+=Math.max(0,b.iug-1)*semi*0.5;            /* retornos por techo a bocas extra */
+    if(b.tug)tgC+=semi+Math.max(0,b.tug-1)*semi*0.8+(H-0.3)*b.tug;
+    return b});
+  const dTr=S.rooms.length?Math.max(...S.rooms.map(r=>r.d)):0;
+  const vv=VAR[g][S.variante];
+  const nI=Math.max(vv[0],ceil(tI/15)),nT=Math.max(vv[1],ceil(tT/15)),nE=+S.tue||0;
+  const circ=[];
+  for(let i=0;i<nI;i++){const n=Math.floor(tI/nI)+(i<tI%nI?1:0);circ.push({tipo:'IUG',b:n,va:Math.round(2/3*60*n),ib:2/3*60*n/220,inn:10,s:1.5,iend:2/3*(2/3*60*n)/220})}
+  for(let i=0;i<nT;i++){const n=Math.floor(tT/nT)+(i<tT%nT?1:0);circ.push({tipo:'TUG',b:n,va:2200,ib:10,inn:16,s:2.5,iend:10})}
+  for(let i=0;i<nE;i++)circ.push({tipo:'TUE',b:1,va:3300,ib:15,inn:20,s:4,iend:15});
+  for(const a of S.acus){const ib=(+a.va||0)/220;const inn=INS.find(x=>x>=ib)||40;const s=[2.5,4,6,10].find(x=>IZ[x]>=inn)||10;circ.push({tipo:'ACU',nom:a.n,b:1,va:+a.va||0,ib,inn,s,iend:ib,dist:+a.d||dmax})}
+  for(const c of circ){const L=(c.dist||dmax)/1000;let du=()=>2*c.iend*L*R[c.s]/220*100;c.du=du();
+    if(c.tipo!='ACU')while(c.du>3&&c.s<10){c.s=c.s==1.5?2.5:c.s==2.5?4:c.s==4?6:10;c.du=du()}
+    c.ok=c.ib<=c.inn&&c.inn<=IZ[c.s]}
+  const gen=circ.filter(c=>c.tipo!='ACU'),esp=circ.filter(c=>c.tipo=='ACU');
+  const coef=COEF(gen.length),dG=gen.reduce((a,c)=>a+c.va,0),dE=esp.reduce((a,c)=>a+c.va,0);
+  const dpms=Math.round(dG*coef+dE);
+  /* cable por sección: reparto proporcional si un circuito sube de sección */
+  const k=1+(+S.desp||0)/100,caja=0.3;
+  const iugS=Math.max(...circ.filter(c=>c.tipo=='IUG').map(c=>c.s),1.5),tugS=Math.max(...circ.filter(c=>c.tipo=='TUG').map(c=>c.s),2.5);
+  const m={};const add=(s,col,v)=>{const key=s+'|'+col;m[key]=(m[key]||0)+v*k};
+  const trI=nI*dTr,trT=nT*dTr;
+  add(iugS,'Marrón (fase)',trI+ilC+ilB+tI*caja);add(iugS,'Celeste (neutro)',trI+ilC+tI*caja);add(iugS,'Retorno (negro o rojo)',ilB+ilR+tI*caja);
+  add(tugS,'Marrón (fase)',trT+tgC+tT*caja);add(tugS,'Celeste (neutro)',trT+tgC+tT*caja);
+  let pe=trI+ilC+trT+tgC;
+  for(const c of circ.filter(c=>c.tipo!='IUG'&&c.tipo!='TUG')){const L=(c.dist||dmax)+(H-0.3);add(c.s,'Marrón (fase)',L+caja);add(c.s,'Celeste (neutro)',L+caja);pe+=L}
+  add(2.5,'Verde-amarillo (PE)',pe+(tI+tT)*caja);
+  return{G,rs,tI,tT,circ,coef,dG,dE,dpms,m,k};
+}
+function render(focus){
+  const C=calc(),G=C.G;
+  const tot=Object.values(C.m).reduce((a,b)=>a+b,0);
+  $('res').innerHTML=`<div class="kpi grado"><span class="big">${GRADOS[G.g]}</span><small>grado · ${f1(G.sup)} m² de cálculo</small></div>
+  <div class="kpi"><span class="big">${C.tI+C.tT}</span><small>bocas: ${C.tI} de luz, ${C.tT} de tomas</small></div>
+  <div class="kpi"><span class="big">${C.circ.length}</span><small>circuitos · DPMS ${C.dpms.toLocaleString('es-AR')} VA</small></div>
+  <div class="kpi"><span class="big">${Math.round(tot)} m</span><small>de cable estimado</small></div>`;
+  const col={},cls={'Marrón (fase)':'bf','Celeste (neutro)':'bn','Verde-amarillo (PE)':'bp','Retorno (negro o rojo)':'bf'};
+  for(const[kk,v]of Object.entries(C.m)){const c=kk.split('|')[1];col[c]=(col[c]||0)+v}
+  const mx=Math.max(1,...Object.values(col));
+  $('mazo').innerHTML=Object.entries(col).map(([c,v])=>`<div class="cab"><span>${esc(c.split(' (')[0])}</span><div class="bar ${cls[c]}" style="width:${v/mx*100}%${c.startsWith('Retorno')?';background:var(--mute)':''}"></div><b>${Math.round(v)} m</b></div>`).join('');
+  if(focus!=='rooms')$('rooms').innerHTML=S.rooms.map((r,i)=>`<div class="room" data-i="${i}">
+   <div class="head"><label class="name">Ambiente<input data-k="n" value="${esc(r.n)}"></label>
+   <label>Tipo<select data-k="t">${Object.entries(TIPOS).map(([k,v])=>`<option value="${k}"${k==r.t?' selected':''}>${v}</option>`).join('')}</select></label></div>
+   <div class="row"><label>Largo (m)<input type="number" step="0.05" min="0" data-k="l" value="${r.l}"></label>
+   <label>Ancho (m)<input type="number" step="0.05" min="0" data-k="a" value="${r.a}"></label>
+   <label>Al tablero (m)<input type="number" step="0.5" min="0" data-k="d" value="${r.d}"></label>
+   <label style="grid-auto-flow:column;align-items:center;min-height:44px">Semicubierto <input type="checkbox" data-k="semi"${r.semi?' checked':''}></label>
+   ${AR?`<button class="medir" data-med="${i}">Medir con cámara</button>`:''}<button class="ghost" data-del="${i}" aria-label="Borrar ${esc(r.n)}">Borrar</button></div>
+   <div class="out" id="o${i}"></div></div>`).join('')||'<p class="note">Todavía no hay ambientes. Agregá uno o cargá el ejemplo.</p>';
+  S.rooms.forEach((r,i)=>{const b=C.rs[i],o=$('o'+i);if(o)o.innerHTML=`<span class="chip">${f2(b.A)} m²</span><span class="chip"><b>${b.iug}</b> luz</span><span class="chip"><b>${b.tug}</b> tomas</span>${b.nota?`<span class="note">${esc(b.nota)}</span>`:''}`});
+  if(focus!=='acus')$('acus').innerHTML=S.acus.map((a,i)=>`<div class="row" data-a="${i}" style="margin-bottom:8px"><label class="name" style="flex:1 1 160px">Equipo<input data-k="n" value="${esc(a.n)}"></label><label>Potencia (VA)<input type="number" step="100" data-k="va" value="${a.va}"></label><label>Al tablero (m)<input type="number" step="0.5" data-k="d" value="${a.d}"></label><button class="ghost" data-dela="${i}">Borrar</button></div>`).join('');
+  $('circ').innerHTML=`<thead><tr><th>Circuito</th><th>Bocas</th><th>DPMS (VA)</th><th>IB (A)</th><th>Térmica</th><th>Sección</th><th>ΔU propia</th><th>IB≤In≤Iz</th></tr></thead><tbody>`+
+   C.circ.map((c,i)=>`<tr><td>C${i+1} ${c.tipo}${c.nom?' · '+esc(c.nom):''}</td><td class="n">${c.b}</td><td class="n">${c.va.toLocaleString('es-AR')}</td><td class="n">${f2(c.ib)}</td><td class="n">${c.inn} A</td><td class="n">${String(c.s).replace('.',',')} mm²</td><td class="n${c.du>3?' warn':''}">${f2(c.du)} %</td><td>${c.ok?'Ok':'<span class="warn">Revisar</span>'}</td></tr>`).join('')+'</tbody>';
+  $('dpms').textContent=`DPMS = ${C.dG.toLocaleString('es-AR')} VA de uso general × ${String(C.coef).replace('.',',')} (coeficiente por ${C.circ.filter(c=>c.tipo!='ACU').length} circuitos instalados, criterio de la edición nueva) + ${C.dE.toLocaleString('es-AR')} VA de cargas únicas = ${C.dpms.toLocaleString('es-AR')} VA, IB total ${f2(C.dpms/220)} A. La ΔU se calcula al ambiente más lejano y no incluye la línea principal: sumala. PE mínimo 2,5 mm². Diferencial 30 mA obligatorio (tipo A en obra nueva).`;
+  const rows=Object.entries(C.m).sort().map(([kk,v])=>{const[s,c]=kk.split('|');return[String(s).replace('.',','),c,Math.round(v)]});
+  $('mat').innerHTML=`<thead><tr><th>Sección</th><th>Conductor</th><th>Metros</th><th>Rollos de 100 m</th></tr></thead><tbody>`+rows.map(r=>`<tr><td>${r[0]} mm²</td><td>${esc(r[1])}</td><td class="n">${r[2]} m</td><td class="n">${Math.ceil(r[2]/100)}</td></tr>`).join('')+
+   `<tr><td>—</td><td>Cajas (bocas + llaves)</td><td class="n">${C.tI+C.tT}+</td><td></td></tr></tbody>`;
+  $('tue').value=S.tue;$('variante').value=S.variante;$('alto').value=S.alto;$('desp').value=S.desp;$('supc').value=S.supc;$('sups').value=S.sups;
+  window._C=C;save();
+}
+$('rooms').addEventListener('input',e=>{const el=e.target,w=el.closest('.room');if(!w)return;const r=S.rooms[+w.dataset.i],k=el.dataset.k;
+  if(k=='semi')r.semi=el.checked;else if(k=='n')r.n=el.value;else if(k=='t'){r.t=el.value;r.semi=r.t=='balcon'}else r[k]=Math.max(0,+el.value||0);
+  render(k=='t'?'':'rooms')});
+$('rooms').addEventListener('click',e=>{const mm=e.target.dataset.med;if(mm!==undefined){medir(+mm);return}const d=e.target.dataset.del;if(d!==undefined){S.rooms.splice(+d,1);render()}});
+$('acus').addEventListener('input',e=>{const w=e.target.closest('[data-a]');if(!w)return;const a=S.acus[+w.dataset.a],k=e.target.dataset.k;a[k]=k=='n'?e.target.value:+e.target.value||0;render('acus')});
+$('acus').addEventListener('click',e=>{const d=e.target.dataset.dela;if(d!==undefined){S.acus.splice(+d,1);render()}});
+$('add').onclick=()=>{S.rooms.push(nuevo('Ambiente '+(S.rooms.length+1)));render();const ins=document.querySelectorAll('.room .name input');ins[ins.length-1]?.focus()};
+$('addacu').onclick=()=>{S.acus.push({n:'Aire acondicionado',va:1500,d:10});render()};
+$('ejemplo').onclick=()=>{S.rooms=EJ.map(x=>nuevo(...x));S.acus=[{n:'Aire living',va:1500,d:5},{n:'Aire habitación principal',va:1500,d:12},{n:'Hidromasaje',va:700,d:12}];S.tue=1;S.variante='b';S.supc=143.9;S.sups=23.28;$('ejnota').hidden=false;render()};
+$('vaciar').onclick=()=>{S.rooms=[];S.acus=[];S.supc='';S.sups='';$('ejnota').hidden=true;render()};
+for(const id of['tue','alto','desp'])$(id).addEventListener('input',e=>{S[id]=+e.target.value||0;render('rooms')});
+for(const id of['supc','sups'])$(id).addEventListener('input',e=>{S[id]=e.target.value;render('rooms')});
+$('variante').onchange=e=>{S.variante=e.target.value;render('rooms')};
+$('copiar').onclick=async()=>{const C=window._C;const t=[`Grado ${GRADOS[C.G.g]} (${f1(C.G.sup)} m²) · ${C.tI} bocas de luz, ${C.tT} de tomas · DPMS ${C.dpms} VA`,...C.circ.map((c,i)=>`C${i+1} ${c.tipo}${c.nom?' '+c.nom:''}: ${c.b} bocas, ${c.inn} A, ${c.s} mm²`),...Object.entries(C.m).map(([k,v])=>{const[s,c]=k.split('|');return`${s} mm² ${c}: ${Math.round(v)} m`})].join('\n');
+  try{await navigator.clipboard.writeText(t);$('copiado').textContent='Copiado.'}catch(e){$('copiado').textContent='No se pudo copiar en este visor.'}};
+
+let AR=false;
+const fm=x=>x.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2})+' m';
+async function medir(i){
+  const ov=$('ar'),msg=$('arMsg'),lado=$('arLado'),lista=$('arLista');let THREE,session,renderer;
+  try{
+    THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+    ov.hidden=false;lado.textContent='';lista.textContent='';msg.textContent='Apuntá al piso y movete despacio hasta que aparezca el círculo. Después marcá cada esquina del ambiente, en orden.';
+    session=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['hit-test'],optionalFeatures:['dom-overlay'],domOverlay:{root:ov}});
+  }catch(e){ov.hidden=true;$('arAviso').textContent='No se pudo abrir la cámara en modo realidad aumentada: '+e.message;return}
+  renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});renderer.setPixelRatio(devicePixelRatio);renderer.setSize(innerWidth,innerHeight);
+  renderer.xr.enabled=true;renderer.xr.setReferenceSpaceType('local');document.body.appendChild(renderer.domElement);
+  await renderer.xr.setSession(session);
+  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera();
+  const ret=new THREE.Mesh(new THREE.RingGeometry(.06,.08,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x2f9fd3}));ret.matrixAutoUpdate=false;ret.visible=false;scene.add(ret);
+  const lineMat=new THREE.LineBasicMaterial({color:0xe7c51a}),dotGeo=new THREE.SphereGeometry(.025,16,8),dotMat=new THREE.MeshBasicMaterial({color:0x7a4524});
+  const pts=[],objs=[];let live=null;
+  const viewer=await session.requestReferenceSpace('viewer');const src=await session.requestHitTestSource({space:viewer});
+  const cur=new THREE.Vector3();
+  const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+  const listar=()=>{lista.textContent=pts.length<2?(pts.length?'1 esquina marcada':''):'Lados: '+pts.slice(1).map((p,k)=>fm(dist(pts[k],p))).join(' · ')};
+  const segLine=(a,b)=>new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b]),lineMat);
+  ov.addEventListener('beforexrselect',e=>e.preventDefault());
+  $('arMark').onclick=()=>{if(!ret.visible)return;const p=cur.clone();pts.push(p);const d=new THREE.Mesh(dotGeo,dotMat);d.position.copy(p);scene.add(d);const o=[d];
+    if(pts.length>1){const l=segLine(pts[pts.length-2],p);scene.add(l);o.push(l)}objs.push(o);listar();msg.textContent=pts.length<3?'Marcá la siguiente esquina.':'Seguí marcando esquinas o tocá Listo.'};
+  $('arUndo').onclick=()=>{if(!pts.length)return;pts.pop();for(const o of objs.pop())scene.remove(o);listar()};
+  const fin=()=>{renderer.setAnimationLoop(null);src.cancel?.();renderer.domElement.remove();renderer.dispose();ov.hidden=true};
+  $('arCancel').onclick=()=>session.end();
+  $('arOk').onclick=()=>{if(pts.length<3){msg.textContent='Marcá al menos 3 esquinas.';return}
+    const r=S.rooms[i];let l,a;
+    if(pts.length==3){l=dist(pts[0],pts[1]);a=dist(pts[1],pts[2])}
+    else{let A=0,lmax=0;for(let k=0;k<pts.length;k++){const p=pts[k],q=pts[(k+1)%pts.length];A+=p.x*q.z-q.x*p.z;lmax=Math.max(lmax,dist(p,q))}A=Math.abs(A)/2;l=lmax;a=A/lmax}
+    r.l=Math.round(l*100)/100;r.a=Math.round(a*100)/100;session.end();};
+  session.addEventListener('end',()=>{fin();render()});
+  renderer.setAnimationLoop((t,frame)=>{if(!frame)return;const hs=frame.getHitTestResults(src);
+    if(hs.length){const pose=hs[0].getPose(renderer.xr.getReferenceSpace());ret.visible=true;ret.matrix.fromArray(pose.transform.matrix);cur.setFromMatrixPosition(ret.matrix);
+      if(pts.length){const last=pts[pts.length-1];lado.textContent=fm(dist(last,cur));if(live)scene.remove(live);live=segLine(last,cur.clone());scene.add(live)}else lado.textContent=''}
+    else ret.visible=false;
+    renderer.render(scene,cam)});
+}
+(async()=>{try{AR=!!(navigator.xr&&await navigator.xr.isSessionSupported('immersive-ar'))}catch(e){AR=false}
+  $('arAviso').textContent=AR?'Tocá «Medir con cámara» en un ambiente: apuntás al piso y marcás las esquinas.':'Este celular o este visor no permite medir con la cámara. En Android abrí la versión web en Chrome. En iPhone usá la app Medir de Apple y cargá los números a mano.';
+  render()})();
+if(!S.rooms.length){$('ejemplo').click()}else render();
+}
+</script>
+</body>
+</html>
